@@ -1,0 +1,30 @@
+# 2278 - i++
+# Read ASCII digit '0'-'9', output next digit (mod 10)
+# '0' (48) -> '1' (49)
+# '9' (57) -> '0' (48)
+
+# Read digit into A
+A<I
+
+# Increment: A = A + 1
+# Add 1 using memory lookup
+# mem[X] = X+1 for all needed values
+
+# Setup lookup table in memory
+# Actually, we need: mem[48] = 49, mem[49] = 50, ..., mem[56] = 57, mem[57] = 48
+
+[48]<49
+[49]<50
+[50]<51
+[51]<52
+[52]<53
+[53]<54
+[54]<55
+[55]<56
+[56]<57
+[57]<48
+
+# Now output mem[A]
+O<[A]
+
+Z<1

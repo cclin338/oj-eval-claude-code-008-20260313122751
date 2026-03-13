@@ -1,0 +1,272 @@
+# 2277 - if else
+# Read two ASCII characters, output '1' if same, '0' if different
+
+# Read first character into A
+A<I
+# Read second character into B
+B<I
+
+# Subtract to check if equal: C = A - B
+# First copy A to C
+C<A
+# Then we need to compare... let's use memory for this
+
+# Store A in mem[0]
+[0]<A
+# Store B in mem[1]
+[1]<B
+
+# Compare by checking if A - B == 0
+# We'll use a flag approach: assume different (0), check if same
+D<48
+
+# If A == B, we increment D to become 49 ('1')
+# We need conditional logic...
+# Let's try: if [0] - [1] == 0, output '1', else '0'
+
+# Actually simpler: XOR or subtract and check
+# C = A XOR B would be 0 if equal, non-zero if different
+# But we don't have XOR...
+
+# Let me try a different approach:
+# We'll loop through and check each possibility
+# Or use arithmetic: if A-B = 0 and B-A = 0, they're equal
+
+# Store difference A-B
+# Actually, let's use a simpler method:
+# Output 48 (ASCII '0') by default, but change to 49 if equal
+
+# Method: compare each bit or use conditional mov
+# Since we can't do conditionals easily, let's use a lookup approach
+
+# Actually, cleaner way:
+# - Compute E = (A == B) ? 1 : 0
+# - Use that to select between 48 and 49
+
+# Simpler algorithm:
+# Set output to '0' (48)
+# Check all 256 cases if A == B, set to '1' (49)
+
+# But that's too long. Let me think...
+#
+# Smart approach: use the fact that if A == B, then A-B = 0 in mod arithmetic
+# But we're working with unsigned 8-bit
+
+# Let's use this approach:
+# F = 1 if A == B, else F = 0
+# Output = 48 + F
+
+# mem[2] will be our result flag (0 or 1)
+[2]<0
+
+# If A == B, set mem[2] = 1
+# We need to check: do a loop or unroll?
+
+# Actually, let's use a different method:
+# G will track if we found inequality
+# If we detect A != B at any point, G becomes non-zero
+
+# Initialize: assume equal (mem[2] = 1)
+[2]<1
+
+# Now check if A == B
+# If A > B or B > A, set mem[2] = 0
+
+# Hmm, this is getting complex. Let me use memory cleverly:
+# Create a 256-entry lookup table? No, too long.
+
+# Better idea:
+# Result = 48 + (A == B ? 1 : 0)
+# We can compute (A == B) using: (A - B) == 0 AND (B - A) == 0
+# But both will be 0 (due to wraparound) only if A == B
+
+# Actually simpler:
+# If A - B wraps to 0, they're equal
+C<A
+# Now count down C by B times... no, we don't have loops yet
+
+# Let me use the interpreter's behavior:
+# The program loops forever until Z is set
+
+# Algorithm:
+# 1. Read A and B
+# 2. Compare using memory
+# 3. Set output based on comparison
+# 4. Output and halt
+
+# New approach: use the looping nature
+# Set up a counter that decrements, checking equality each time
+
+# Actually, let's just use the XOR trick arithmetically:
+# If (A-B) + (B-A) == 0 in mod 256, they're equal... no wait
+
+# MUCH SIMPLER: Just check arithmetically
+# D = A - B (mod 256)
+# E = B - A (mod 256)
+# If D == 0, they're equal (since B-A would also be 0)
+
+# So:
+D<A
+# Need to subtract B from D... but we don't have SUB
+# Only MOV!
+
+# OK, think differently. In mov-only:
+# I can move, but not subtract directly
+# But I can use memory as a calculation space
+
+# Let me reconsider: the interpreter LOOPS through instructions
+# So I can use this!
+
+# Approach:
+# Use mem[10] as counter, set to B
+# Decrement mem[10] while decrementing reg(C = A)
+# If both reach 0 simultaneously, they're equal
+
+# mem[10] = B
+[10]<B
+# C = A
+C<A
+
+# Now loop: decrement both
+# When mem[10] reaches 0, check if C is also 0
+
+# Decrement logic: we need to loop...
+# But the whole program loops!
+
+# So:
+# mem[10]--
+# C--
+# If mem[10] == 0:
+#   if C == 0: output '1'
+#   else: output '0'
+#   halt
+
+# To decrement: subtract 1
+# But we only have MOV!
+
+# Wait, I can do: X = X - 1 by using memory:
+# mem[0] = X
+# mem[1] = 1
+# mem[2] = mem[0] - mem[1]... no, still need SUB
+
+# I think I'm overcomplicating. Let me check if there's a pattern:
+#
+# The CPU loops through all instructions repeatedly.
+# I should use this loop!
+
+# Much simpler approach:
+# Check if A == B by testing all values
+# No wait...
+
+# WAIT! I can use conditional MOV based on register values:
+# The interpreter does: dst = src
+# So I can't do conditional easily
+
+# Let me try: use mem[A] and mem[B]
+# If A == B, mem[A] and mem[B] are the same location!
+
+# Algorithm:
+# 1. Set mem[A] = 1
+# 2. Check mem[B]
+# 3. If mem[B] == 1, they point to same location, so A == B
+
+# But we need to be careful with the previous values
+
+# OK here's a clean approach:
+# Clear memory region [0..256]
+# Set mem[A] = 1
+# Read mem[B]
+# If it's 1, A == B
+
+# Let's implement:
+# Clear mem[A] first by setting to 0
+[A]<0
+# Set mem[A] = 1
+[A]<1
+# Read mem[B] into C
+C<[B]
+# C is now 1 if A==B, 0 otherwise
+# Output = 48 + C (48='0', 49='1')
+D<48
+# Can I add? No... only MOV
+
+# Hmm, I need to add C to D
+
+# Different approach: direct output based on C
+# If C == 1, output 49
+# If C == 0, output 48
+
+# Use the loop!
+# If C == 0, output 48 and halt
+# Otherwise, continue to next instruction which outputs 49 and halts
+
+# Let's use Z register for control flow
+# If C == 0: output 48, set Z=1
+# The loop will continue...
+# If C == 1: output 49, set Z=1
+
+# Z becomes 1 when C == 0... no I can't do conditional
+#
+# AH! I can use C to set Z:
+# First output 48 + C... but I can't add
+
+# Think step by step with what I HAVE:
+# - MOV instruction only
+# - Memory as array
+# - Registers
+# - The code LOOPS
+
+# New idea:
+# After determining C (which is 0 or 1):
+# Use Z<C (if C is 0, program continues; if C is 1, exits? No wait, Z halts if non-zero)
+
+# So:
+# If C == 0 (different), I want to output 48
+# If C == 1 (same), I want to output 49
+
+# Set up two paths using the loop
+# E = 1 - C (inverted)
+# E = 1, if C = 0
+# E = 0, if C = 1
+
+# To compute 1 - C using only MOV:
+# mem[0] = 1
+# mem[1] = C
+# Can't subtract...
+
+# OK, I think I need to use the loop more cleverly
+
+# Algorithm using loop:
+# Pass 1: Set mem[A] = 1
+# Pass 2: Read mem[B] into C, decide output
+# Pass 3: Output based on C and halt
+
+# Use a state machine with memory!
+# mem[255] = current state
+
+# State 0: Initialize
+[255]<0
+# State 1: Setup
+[A]<0
+[A]<1
+C<[B]
+D<48
+E<49
+# Now C is 0 or 1
+# D is '0', E is '1'
+
+# If C == 0: Z should remain 0, output D, then set Z=1
+# If C == 1: Z should remain 0, output E, then set Z=1
+
+# I need conditional output...
+
+# WAIT!! I can use [C] to select!
+# mem[0] = 48
+# mem[1] = 49
+# Output mem[C]!
+
+[0]<48
+[1]<49
+O<[C]
+
+Z<1

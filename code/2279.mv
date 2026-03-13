@@ -1,0 +1,15 @@
+# 2279 - echo
+# Read all input and output it exactly
+# When input ends, I register returns 0
+
+# Set halt flag (mem[0] = 1)
+[0]<1
+
+# Read character
+A<I
+
+# Check if A == 0 (halt if so)
+Z<[A]
+
+# Output character (only reached if A != 0)
+O<A
