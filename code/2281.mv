@@ -1,0 +1,134 @@
+# 2281 - A+B
+# Add two 10-digit decimal numbers
+# Input format: "1234567890+9876543210"
+# Output: "11111111100"
+
+# Strategy:
+# 1. Read first number (10 digits) into mem[0-9]
+# 2. Read '+' and discard
+# 3. Read second number (10 digits) into mem[10-19]
+# 4. Add digit by digit with carry
+# 5. Output result
+
+# Read first number (10 digits)
+# Store ASCII digits in mem[0-9]
+[0]<I
+[1]<I
+[2]<I
+[3]<I
+[4]<I
+[5]<I
+[6]<I
+[7]<I
+[8]<I
+[9]<I
+
+# Read and discard '+'
+A<I
+
+# Read second number (10 digits)
+# Store in mem[10-19]
+[10]<I
+[11]<I
+[12]<I
+[13]<I
+[14]<I
+[15]<I
+[16]<I
+[17]<I
+[18]<I
+[19]<I
+
+# Now add digit by digit from right to left (positions 9, 8, ..., 0)
+# Carry propagates left
+# Result stored in mem[20-30] (11 digits max)
+
+# Addition lookup table:
+# For digits d1 and d2 (both 0-9), and carry c (0 or 1):
+# result_digit = (d1 + d2 + c) % 10
+# result_carry = (d1 + d2 + c) / 10
+
+# But this needs a 3D lookup table...
+# Let me simplify: add two digits at a time, track carry separately
+
+# Initialize carry
+[30]<0
+
+# Add position 9 (rightmost)
+# digit1 = mem[9] - 48 (convert ASCII to number)
+# digit2 = mem[19] - 48
+# sum = digit1 + digit2 + carry
+# result = sum % 10
+# carry = sum / 10
+
+# But we need arithmetic operations...
+# Let me build lookup tables
+
+# Create addition table for two ASCII digits:
+# mem[100 + d1 + d2*10] = (result_digit, carry) somehow...
+# But we need to encode two outputs...
+
+# Alternative: use memory addresses creatively
+# Build: mem[ASCII1*100 + ASCII2] = result
+# But addresses would be huge...
+
+# Simpler approach: build complete lookup
+# For each pair of digits (0-9, 0-9) and carry (0-1):
+# 10 * 10 * 2 = 200 combinations
+# Store result at some memory location
+
+# Use positions 100-299 for lookup:
+# mem[100 + d1*20 + d2*2 + carry] = result digit (ASCII)
+# mem[300 + d1*20 + d2*2 + carry] = new carry (0 or 1)
+
+# This is complex but doable. Let me create generator for this too.
+
+# For now, let me implement a simpler version:
+# Since we're working with ASCII digits (48-57),
+# I'll create a lookup table using ASCII values directly
+
+# Addition without carry first:
+# mem[d1 + 256 + d2] = (d1-48) + (d2-48) + 48 (sum as ASCII)
+# But d1 and d2 are both 48-57, so d1+d2 is 96-114
+# That's within memory range
+
+# Build table at positions 96-114:
+# For sum s (in ASCII), if s-96 represents the sum:
+# s = d1 + d2 where d1, d2 are ASCII
+# Let me rethink...
+
+# For each (d1_ascii, d2_ascii) pair:
+# d1_val = d1_ascii - 48
+# d2_val = d2_ascii - 48
+# sum_val = d1_val + d2_val (0-18)
+# result_digit = sum_val % 10 + 48
+# result_carry = sum_val / 10
+
+# Use mem[d1_ascii * 10 + d2_ascii] as key?
+# d1_ascii ranges 48-57, so d1_ascii*10 is 480-570, out of 512 range
+
+# Let me use: mem[(d1_ascii-48)*10 + (d2_ascii-48)]
+# This gives index 0-99, which fits
+
+# Build lookup for sum without carry:
+# mem[i] where i = d1*10 + d2, both 0-9
+# = result digit (ASCII)
+
+# mem[100+i] = carry (0 or 1)
+
+# Actually, let me step back and use a state machine approach
+# with the looping nature of the program
+
+# State stored in mem[500]
+# State 0: Read inputs (done above)
+# State 1: Add position 9
+# State 2: Add position 8
+# ...
+# State 10: Add position 0
+# State 11: Output result
+# State 12: Halt
+
+# Initialize state
+[500]<0
+
+# This is getting very complex. Let me use a Python generator again.
